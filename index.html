@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Alaska App Menu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-app: #0b0f14;
+            --bg-sidebar: #121820;
+            --accent: #d4af37;
+            --accent-light: #f5e1a4;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--bg-app);
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 85px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            padding-bottom: 20px;
+            overflow-y: auto;
+            z-index: 10;
+            border-right: 1px solid rgba(212, 175, 55, 0.1);
+            flex-shrink: 0;
+        }
+
+        .brand-icon {
+            font-family: 'Cinzel', serif;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 5px;
+        }
+
+        .nav-item {
+            width: 100%;
+            padding: 14px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            border: none;
+            outline: none;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+            margin-bottom: 4px;
+        }
+
+        .nav-item span {
+            font-size: 0.58rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            background-color: var(--bg-app);
+            border-radius: 25px 0 0 25px;
+            margin-left: 5px;
+            width: calc(100% - 5px);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        header {
+            padding: 25px 20px 15px 20px;
+            background: var(--bg-app);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #161b22;
+            flex-shrink: 0;
+        }
+
+        .stars {
+            color: var(--accent-light);
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            margin-bottom: 4px;
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+        }
+
+        .category-subtitle {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        /* --- SELEKTOR JĘZYKÓW (FIXED VISIBILITY) --- */
+        .lang-selector {
+            display: flex;
+            gap: 4px;
+            background: #161b22;
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid #21262d;
+        }
+
+        .lang-btn {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            background: none;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .lang-btn.active {
+            color: var(--bg-app);
+            background-color: var(--accent);
+            opacity: 1;
+        }
+
+        /* --- SCROLL ZONE --- */
+        .items-scroll-zone {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 20px 40px 20px;
+        }
+
+        .menu-section-content {
+            display: none;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .menu-section-content.active {
+            display: block;
+        }
+
+        /* CARDS */
+        .menu-card {
+            background: #161b22;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 6px;
+        }
+
+        .item-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-main);
+            max-width: 75%;
+        }
+
+        .item-price {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+
+        .item-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        .allergens {
+            display: inline-block;
+            font-size: 0.65rem;
+            color: var(--accent-light);
+            background: rgba(245, 225, 164, 0.06);
+            border: 1px solid rgba(245, 225, 164, 0.15);
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+
+        /* Widok zakładki QR bez dublowania footerem */
+        .qr-view {
+            text-align: center;
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-big-box {
+            background: white;
+            padding: 15px;
+            border-radius: 16px;
+            border: 2px solid var(--accent);
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .qr-big-box img {
+            display: block;
+            width: 180px;
+            height: 180px;
+        }
+
+        .qr-view p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        /* --- IN-FLOW RUSTIC FOOTER (NO OVERLAP) --- */
+        .app-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #21262d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: transparent;
+        }
+
+        .footer-text h3 { font-size: 0.8rem; color: var(--accent); text-transform: uppercase; }
+        .footer-text p { font-size: 0.7rem; color: var(--text-muted); }
+
+        .qr-trigger {
+            background: white;
+            padding: 4px;
+            border-radius: 6px;
+            border: 1px solid var(--accent);
+            cursor: pointer;
+        }
+
+        .qr-trigger img {
+            display: block;
+            width: 36px;
+            height: 36px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Ukrywanie scrollbarów dla czystego wyglądu appki */
+        .sidebar::-webkit-scrollbar, .items-scroll-zone::-webkit-scrollbar {
+            width: 0px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- LEWY PANEL NAWIGACYJNY -->
+    <nav class="sidebar">
+        <div class="brand-icon">A</div>
+        
+        <button class="nav-item active" id="btn-starters" onclick="switchCategory('starters', 'starters', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+            <span data-key="nav-starters">Przystawki</span>
+        </button>
+
+        <button class="nav-item" id="btn-soups" onclick="switchCategory('soups', 'soups', this)">
+            <svg viewBox="0 0 24 24"><path d="M2 21h20v-2H2v2zM12 2C6.48 2 2 6.48 2 12h20c0-5.52-4.48-10-10-10z"/></svg>
+            <span data-key="nav-soups">Zupy</span>
+        </button>
+
+        <button class="nav-item" id="btn-mains" onclick="switchCategory('mains', 'mains', this)">
+            <svg viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg>
+            <span data-key="nav-mains">Główne</span>
+        </button>
+
+        <button class="nav-item" id="btn-pierogi" onclick="switchCategory('pierogi-salads', 'pierogi', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 2c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l2.79-2.79C10.09 18.66 11.02 19 12 19c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+            <span data-key="nav-specials">Specjały</span>
+        </button>
+
+        <button class="nav-item" id="btn-kids" onclick="switchCategory('kids', 'kids', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 6c1.11 0 2-.89 2-2 0-1.11-.89-2-2-2s-2 .89-2 2c0 1.11.89 2 2 2zm0 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z"/></svg>
+            <span data-key="nav-kids">Dzieci</span>
+        </button>
+
+        <button class="nav-item" id="btn-desserts" onclick="switchCategory('desserts', 'desserts', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15.92c-.33.05-.66.08-1 .08s-.67-.03-1-.08V15h2v2.92zM12 13c-1.1 0-2-.9-2-2V9h4v2c0 1.1-.9 2-2 2z"/></svg>
+            <span data-key="nav-desserts">Desery</span>
+        </button>
+
+        <button class="nav-item" id="btn-drinks" onclick="switchCategory('drinks', 'drinks', this)">
+            <svg viewBox="0 0 24 24"><path d="M21 5V3H3v2l8 9v5H6v2h12v-2h-5v-5l8-9zM7.43 7L5.66 5h12.69l-1.78 2H7.43z"/></svg>
+            <span data-key="nav-drinks">Napoje</span>
+        </button>
+
+        <button class="nav-item" id="btn-rate" onclick="switchCategory('rate-us', 'rate', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <span data-key="nav-rate">Oceń nas</span>
+        </button>
+    </nav>
+
+    <!-- SEKACJA KARTY Z DANIAMI -->
+    <main class="main-content">
+        <header>
+            <div>
+                <div class="stars">★★★</div>
+                <h1>Pensjonat Alaska</h1>
+                <div id="category-title" class="category-subtitle" data-key="title-starters">Przystawki</div>
+            </div>
+            
+            <div class="lang-selector">
+                <button class="lang-btn active" onclick="changeLang('pl', this)">PL</button>
+                <button class="lang-btn" onclick="changeLang('en', this)">EN</button>
+                <button class="lang-btn" onclick="changeLang('cs', this)">CS</button>
+                <button class="lang-btn" onclick="changeLang('uk', this)">UK</button>
+            </div>
+        </header>
+
+        <div class="items-scroll-zone">
+            
+            <!-- PRZYSTAWKI -->
+            <div id="starters" class="menu-section-content active">
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-shrimps-t">Bukiet Krewetek</span><span class="item-price">32 PLN</span></div>
+                    <p class="item-desc" data-key="item-shrimps-d">Krewetki duszone w białym winie i czosnku</p>
+                    <span class="allergens" data-key="alg-shrimps">Alergeny: owoce morza, czosnek, mleko</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-tatar-t">Tatar Wołowy</span><span class="item-price">30 PLN</span></div>
+                    <p class="item-desc" data-key="item-tatar-d">Klasyczna siekana wołowina z marynowanymi dodatkami</p>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-osc-t">Oscypek na gorąco</span><span class="item-price">20 PLN</span></div>
+                    <p class="item-desc" data-key="item-osc-d">Z sosem żurawinowym</p>
+                    <span class="allergens" data-key="alg-mleko">Alergeny: mleko</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-herring-t">Śledź po zieleniecku</span><span class="item-price">16 PLN</span></div>
+                    <p class="item-desc" data-key="item-herring-d">W oleju z cebulką</p>
+                    <span class="allergens" data-key="alg-ryba">Alergeny: ryba</span>
+                </div>
+            </div>
+
+            <!-- ZUPY -->
+            <div id="soups" class="menu-section-content">
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-tom-t">Zupa Pomidorowa</span><span class="item-price">15 PLN</span></div>
+                    <p class="item-desc" data-key="item-tom-d">Domowa zupa ze świeżych pomidorów</p>
+                    <span class="allergens" data-key="alg-tom">Alergeny: laktoza, czosnek</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-rosol-t">Rosół</span><span class="item-price">16 PLN</span></div>
+                    <p class="item-desc" data-key="item-rosol-d">Tradycyjny czysty wywar z makaronem</p>
+                    <span class="allergens" data-key="alg-rosol">Alergeny: gluten, jaja, seler</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-zur-t">Żurek</span><span class="item-price">18 PLN</span></div>
+                    <p class="item-desc" data-key="item-zur-d">Tradycyjny kwaśny żur z jajkiem</p>
+                    <span class="allergens" data-key="alg-rosol">Alergeny: gluten, jaja, seler</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-kwas-t">Kwaśnica na żeberkach</span><span class="item-price">20 PLN</span></div>
+                    <p class="item-desc" data-key="item-kwas-d">Tradycyjna górska zupa z kwaśnej kapusty</p>
+                    <span class="allergens" data-key="alg-kwas">Alergeny: gluten, seler</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-chlod-t">Chłodnik Litewski</span><span class="item-price">16 PLN</span></div>
+                    <p class="item-desc" data-key="item-chlod-d">Orzeźwiająca zupa z botwinką serwowana na zimno</p>
+                    <span class="allergens" data-key="alg-chlod">Alergeny: białko mleka krowiego, jaja</span>
+                </div>
+            </div>
+
+            <!-- GŁÓWNE -->
+            <div id="mains" class="menu-section-content">
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-placek-t">Placek po węgiersku</span><span class="item-price">40 PLN</span></div>
+                    <p class="item-desc" data-key="item-placek-d">Chrupiący placek ziemniaczany z gulaszem</p>
+                    <span class="allergens" data-key="alg-placek">Alergeny: gluten, jaja, laktoza</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-chick-t">Grillowany filet z kurczaka</span><span class="item-price">38 PLN</span></div>
+                    <p class="item-desc" data-key="item-chick-d">Podawany na szpinaku z frytkami</p>
+                    <span class="allergens" data-key="alg-chick">Alergeny: mleko, czosnek</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-schab-t">Schabowy z kością</span><span class="item-price">45 PLN</span></div>
+                    <p class="item-desc" data-key="item-schab-d">Z pieczonymi ziemniakami na kapuście zasmażanej</p>
+                    <span class="allergens">Alergeny: gluten, jajko, czosnek</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-ribs-t">Żeberka w sosie BBQ</span><span class="item-price">43 PLN</span></div>
+                    <p class="item-desc" data-key="item-ribs-d">Z pieczonymi ziemniakami i kapustą zasmażaną</p>
+                    <span class="allergens" data-key="alg-gluten">Alergeny: gluten</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-cheese-t">Ser Smażony</span><span class="item-price">34 PLN</span></div>
+                    <p class="item-desc" data-key="item-cheese-d">Z frytkami i miksem sałat</p>
+                    <span class="allergens" data-key="alg-placek">Alergeny: gluten, jaja, laktoza</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-p-shrimp-t">Makaron z krewetkami</span><span class="item-price">35 PLN</span></div>
+                    <p class="item-desc" data-key="item-p-shrimp-d">Makaron w delikatnym sosie z krewetkami</p>
+                    <span class="allergens" data-key="alg-p-shrimp">Alergeny: gluten, jaja, skorupiaki, mleko, czosnek</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-p-chick-t">Makaron z kurczakiem</span><span class="item-price">35 PLN</span></div>
+                    <p class="item-desc" data-key="item-p-chick-d">Z brokułami w sosie śmietanowym</p>
+                    <span class="allergens" data-key="alg-p-chick">Alergeny: gluten, jaja, mleko, czosnek</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-trout-t">Smażony pstrąg</span><span class="item-price">45 PLN</span></div>
+                    <p class="item-desc" data-key="item-trout-d">Z frytkami i świeżą surówką</p>
+                    <span class="allergens" data-key="alg-trout">Alergeny: jaja, ryby, gluten</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-salmon-t">Grillowany łosoś</span><span class="item-price">48 PLN</span></div>
+                    <p class="item-desc" data-key="item-salmon-d">Ze szpinakiem i opiekanymi ziemniakami</p>
+                    <span class="allergens" data-key="alg-salmon">Alergeny: mleko, ryby, czosnek</span>
+                </div>
+            </div>
+
+            <!-- PIEROGI & SAŁATKI -->
+            <div id="pierogi-salads" class="menu-section-content">
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title">Caprese</span><span class="item-price">26 PLN</span></div>
+                    <p class="item-desc" data-key="item-cap-d">Pomidory, mozzarella, bazylia, oliwa z oliwek</p>
+                    <span class="allergens" data-key="alg-cap">Alergeny: gluten, mleko</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-sal-chick-t">Sałatka z kurczakiem</span><span class="item-price">33 PLN</span></div>
+                    <p class="item-desc" data-key="item-sal-chick-d">Warzywa, mozzarella, oliwki, sos winegret, grzanki</p>
+                    <span class="allergens" data-key="alg-cap">Alergeny: gluten, mleko</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-p-ukr-t">Pierogi Ukraińskie</span><span class="item-price">26 PLN</span></div>
+                    <p class="item-desc" data-key="item-p-ukr-d">Tradycyjne pierogi ruskie z serem i ziemniakami</p>
+                    <span class="allergens" data-key="alg-p-ukr">Alergeny: gluten, jaja, mleko</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-p-meat-t">Pierogi z mięsem</span><span class="item-price">28 PLN</span></div>
+                    <p class="item-desc" data-key="item-p-meat-d">Farsz z gotowanego, doprawionego mięsa</p>
+                    <span class="allergens" data-key="alg-p-meat">Alergeny: gluten, jaja</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-p-blue-t">Pierogi z jagodami</span><span class="item-price">25 PLN</span></div>
+                    <p class="item-desc" data-key="item-p-blue-d">Słodkie pierogi z leśnymi jagodami</p>
+                    <span class="allergens" data-key="alg-p-meat">Alergeny: gluten, jaja</span>
+                </div>
+            </div>
+
+            <!-- DZIECI -->
+            <div id="kids" class="menu-section-content">
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-k-tend-t">Polędwiczki drobiowe</span><span class="item-price">25 PLN</span></div>
+                    <p class="item-desc" data-key="item-k-tend-d">Z frytkami i chrupiącą surówką</p>
+                    <span class="allergens" data-key="alg-p-meat">Alergeny: gluten, jaja</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-k-nug-t">Nuggetsy</span><span class="item-price">25 PLN</span></div>
+                    <p class="item-desc" data-key="item-k-nug-d">Z frytkami i surówką z marchewki</p>
+                    <span class="allergens" data-key="alg-p-meat">Alergeny: gluten, jaja</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-k-balls-t">Kulki serowe</span><span class="item-price">25 PLN</span></div>
+                    <p class="item-desc" data-key="item-k-balls-d">Smażone kulki serowe z frytkami</p>
+                    <span class="allergens" data-key="alg-p-ukr">Alergeny: gluten, jaja, mleko</span>
+                </div>
+            </div>
+
+            <!-- DESERY -->
+            <div id="desserts" class="menu-section-content">
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-d-cake-t">Ciasto Domowe</span><span class="item-price">20 PLN</span></div>
+                    <p class="item-desc" data-key="item-d-cake-d">Wypiekane na miejscu według tradycyjnej receptury</p>
+                    <span class="allergens" data-key="alg-placek">Alergeny: gluten, jaja, laktoza</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-d-panc-ice-t">Naleśniki z lodami</span><span class="item-price">25 PLN</span></div>
+                    <p class="item-desc" data-key="item-d-panc-ice-d">Podawane na gorąco z gałką lodów</p>
+                    <span class="allergens" data-key="alg-p-ukr">Alergeny: gluten, jaja, mleko</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-d-panc-ch-t">Naleśniki z serem</span><span class="item-price">20 PLN</span></div>
+                    <p class="item-desc" data-key="item-d-panc-ch-d">Z domowym twarogiem na słodko</p>
+                    <span class="allergens" data-key="alg-p-ukr">Alergeny: gluten, jaja, mleko</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-d-cup-t">Deser Lodowy</span><span class="item-price">20 PLN</span></div>
+                    <p class="item-desc" data-key="item-d-cup-d">Z owocami, polewą i puszystą bitą śmietaną</p>
+                    <span class="allergens" data-key="alg-mleko">Alergeny: mleko</span>
+                </div>
+                <div class="menu-card">
+                    <div class="card-top"><span class="item-title" data-key="item-d-fond-t">Fondant Czekoladowy</span><span class="item-price">20 PLN</span></div>
+                    <p class="item-desc" data-key="item-d-fond-d">Z płynną czekoladą w środku</p>
+                    <span class="allergens" data-key="alg-p-meat">Alergeny: gluten, jaja</span>
+                </div>
+            </div>
+
+            <!-- NAPOJE & DRINKI -->
+            <div id="drinks" class="menu-section-content">
+                <div class="menu-card"><div class="card-top"><span class="item-title" data-key="dr-cz">Kawa Czarna</span><span class="item-price">10 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title" data-key="dr-bi">Kawa Biała</span><span class="item-price">10 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title">Kawa Latte</span><span class="item-price">14 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title">Cappuccino</span><span class="item-price">12 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title">Espresso</span><span class="item-price">10 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title" data-key="dr-ir">Kawa po Irlandzku</span><span class="item-price">16 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title" data-key="dr-hb">Herbata</span><span class="item-price">7 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title" data-key="dr-hr">Herbata z rumem</span><span class="item-price">14 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title" data-key="dr-czg">Czekolada na gorąco</span><span class="item-price">14 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title">Aperol Spritz</span><span class="item-price">25 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title">Sex On The Beach</span><span class="item-price">25 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title">Mojito</span><span class="item-price">20 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title">Cuba Libre</span><span class="item-price">15 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title" data-key="dr-lem">Lemoniada (0.4 l)</span><span class="item-price">14 PLN</span></div></div>
+                <div class="menu-card"><div class="card-top"><span class="item-title" data-key="dr-koz">Kozel Lane (0.5 l)</span><span class="item-price">15 PLN</span></div></div>
+            </div>
+
+            <!-- ZAKŁADKA QR "OCEŃ NAS" -->
+            <div id="rate-us" class="menu-section-content qr-view">
+                <h2 data-key="qr-h">Podziel się opinią!</h2>
+                <div class="qr-big-box">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Fmaps.app.goo.gl%2F9Du44nASkPZwBfxU6" alt="Google Maps QR">
+                </div>
+                <p data-key="qr-p">Zeskanuj powyższy kod aparatem telefonu, aby szybko przenieść się do wizytówki Google Maps i ocenić naszą restaurację.</p>
+            </div>
+
+            <!-- NATURALNY FLOW STOPKI BEZ NAKŁADANIA -->
+            <footer class="app-footer">
+                <div class="footer-text">
+                    <h3 data-key="f-h">Pensjonat Alaska</h3>
+                    <p data-key="f-p">Menu Zawsze Pod Ręką</p>
+                </div>
+                <div class="qr-trigger" onclick="document.getElementById('btn-rate').click();">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https%3A%2F%2Fmaps.app.goo.gl%2F9Du44nASkPZwBfxU6" alt="QR Link">
+                </div>
+            </footer>
+
+        </div>
+    </main>
+
+</div>
+
+<script>
+    const translations = {
+        pl: {
+            "nav-starters": "Przystawki", "nav-soups": "Zupy", "nav-mains": "Główne", "nav-specials": "Specjały", "nav-kids": "Dzieci", "nav-desserts": "Desery", "nav-drinks": "Napoje", "nav-rate": "Oceń nas",
+            "title-starters": "Przystawki", "title-soups": "Zupy", "title-mains": "Dania Główne", "title-pierogi": "Pierogi & Sałatki", "title-kids": "Menu dla Dzieci", "title-desserts": "Desery", "title-drinks": "Napoje & Drinki", "title-rate": "Oceń nas na Google",
+            "f-h": "Pensjonat Alaska", "f-p": "Menu Zawsze Pod Ręką",
+            "qr-h": "Podziel się opinią!", "qr-p": "Zeskanuj powyższy kod aparatem telefonu, aby szybko przenieść się do wizytówki Google Maps i ocenić naszą restaurację.",
+            "alg-mleko": "Alergeny: mleko", "alg-ryba": "Alergeny: ryba", "alg-shrimps": "Alergeny: owoce morza, czosnek, mleko", "alg-tom": "Alergeny: laktoza, czosnek", "alg-rosol": "Alergeny: gluten, jaja, seler", "alg-kwas": "Alergeny: gluten, seler", "alg-chlod": "Alergeny: białko mleka krowiego, jaja", "alg-placek": "Alergeny: gluten, jaja, laktoza", "alg-chick": "Alergeny: mleko, czosnek", "alg-gluten": "Alergeny: gluten", "alg-p-shrimp": "Alergeny: gluten, jaja, skorupiaki, mleko, czosnek", "alg-p-chick": "Alergeny: gluten, jaja, mleko, czosnek", "alg-trout": "Alergeny: jaja, ryby, gluten", "alg-salmon": "Alergeny: mleko, ryby, czosnek", "alg-cap": "Alergeny: gluten, mleko", "alg-p-ukr": "Alergeny: gluten, jaja, mleko", "alg-p-meat": "Alergeny: gluten, jaja",
+            "item-shrimps-t": "Bukiet Krewetek", "item-shrimps-d": "Krewetki duszone w białym winie i czosnku",
+            "item-tatar-t": "Tatar Wołowy", "item-tatar-d": "Klasyczna siekana wołowina z marynowanymi dodatkami",
+            "item-osc-t": "Oscypek na gorąco", "item-osc-d": "Z sosem żurawinowym",
+            "item-herring-t": "Śledź po zieleniecku", "item-herring-d": "W oleju z cebulką",
+            "item-tom-t": "Zupa Pomidorowa", "item-tom-d": "Domowa zupa ze świeżych pomidorów",
+            "item-rosol-t": "Rosół", "item-rosol-d": "Tradycyjny czysty wywar z makaronem",
+            "item-zur-t": "Żurek", "item-zur-d": "Tradycyjny kwaśny żur z jajkiem",
+            "item-kwas-t": "Kwaśnica na żeberkach", "item-kwas-d": "Tradycyjna górska zupa z kwaśnej kapusty",
+            "item-chlod-t": "Chłodnik Litewski", "item-chlod-d": "Orzeźwiająca zupa z botwinką serwowana na zimno",
+            "item-placek-t": "Placek po węgiersku", "item-placek-d": "Chrupiący placek ziemniaczany z gulaszem",
+            "item-chick-t": "Grillowany filet z kurczaka", "item-chick-d": "Podawany na szpinaku z frytkami",
+            "item-schab-t": "Schabowy z kością", "item-schab-d": "Z pieczonymi ziemniakami na kapuście zasmażanej",
+            "item-ribs-t": "Żeberka w sosie BBQ", "item-ribs-d": "Z pieczonymi ziemniakami i kapustą zasmażaną",
+            "item-cheese-t": "Ser Smażony", "item-cheese-d": "Z frytkami i miksem sałat",
+            "item-p-shrimp-t": "Makaron z krewetkami", "item-p-shrimp-d": "Makaron w delikatnym sosie z krewetkami",
+            "item-p-chick-t": "Makaron z kurczakiem", "item-p-chick-d": "Z brokułami w sosie śmietanowym",
+            "item-trout-t": "Smażony pstrąg", "item-trout-d": "Z frytkami i świeżą surówką",
+            "item-salmon-t": "Grillowany łosoś", "item-salmon-d": "Ze szpinakiem i opiekanymi ziemniakami",
+            "item-cap-d": "Pomidory, mozzarella, bazylia, oliwa z oliwek",
+            "item-sal-chick-t": "Sałatka z kurczakiem", "item-sal-chick-d": "Warzywa, mozzarella, oliwki, sos winegret, grzanki",
+            "item-p-ukr-t": "Pierogi Ukraińskie", "item-p-ukr-d": "Tradycyjne pierogi ruskie z serem i ziemniakami",
+            "item-p-meat-t": "Pierogi z mięsem", "item-p-meat-d": "Farsz z gotowanego, doprawionego mięsa",
+            "item-p-blue-t": "Pierogi z jagodami", "item-p-blue-d": "Słodkie pierogi z leśnymi jagodami",
+            "item-k-tend-t": "Polędwiczki drobiowe", "item-k-tend-d": "Z frytkami i chrupiącą surówką",
+            "item-k-nug-t": "Nuggetsy", "item-k-nug-d": "Z frytkami i surówką z marchewki",
+            "item-k-balls-t": "Kulki serowe", "item-k-balls-d": "Smażone kulki serowe z frytkami",
+            "item-d-cake-t": "Ciasto Domowe", "item-d-cake-d": "Wypiekane na miejscu według tradycyjnej receptury",
+            "item-d-panc-ice-t": "Naleśniki z lodami", "item-d-panc-ice-d": "Podawane na gorąco z gałką lodów",
+            "item-d-panc-ch-t": "Naleśniki z serem", "item-d-panc-ch-d": "Z domowym twarogiem na słodko",
+            "item-d-cup-t": "Deser Lodowy", "item-d-cup-d": "Z owocami, polewą i puszystą bitą śmietaną",
+            "item-d-fond-t": "Fondant Czekoladowy", "item-d-fond-d": "Z płynną czekoladą w środku",
+            "dr-cz": "Kawa Czarna", "dr-bi": "Kawa Biała", "dr-ir": "Kawa po Irlandzku", "dr-hb": "Herbata", "dr-hr": "Herbata z rumem", "dr-czg": "Czekolada na gorąco", "dr-lem": "Lemoniada (0.4 l)", "dr-koz": "Kozel Lane (0.5 l)"
+        },
+        en: {
+            "nav-starters": "Starters", "nav-soups": "Soups", "nav-mains": "Mains", "nav-specials": "Specials", "nav-kids": "Kids", "nav-desserts": "Desserts", "nav-drinks": "Drinks", "nav-rate": "Rate Us",
+            "title-starters": "Starters", "title-soups": "Soups", "title-mains": "Main Courses", "title-pierogi": "Dumplings & Salads", "title-kids": "Kid's Menu", "title-desserts": "Desserts", "title-drinks": "Beverages & Cocktails", "title-rate": "Rate Us on Google",
+            "f-h": "Alaska Guest House", "f-p": "Menu Always At Hand",
+            "qr-h": "Share Your Opinion!", "qr-p": "Scan the code above with your camera to quickly access Google Maps and review our restaurant.",
+            "alg-mleko": "Allergens: milk", "alg-ryba": "Allergens: fish", "alg-shrimps": "Allergens: seafood, garlic, milk", "alg-tom": "Allergens: lactose, garlic", "alg-rosol": "Allergens: gluten, eggs, celery", "alg-kwas": "Allergens: gluten, celery", "alg-chlod": "Allergens: milk protein, eggs", "alg-placek": "Allergens: gluten, eggs, lactose", "alg-chick": "Allergens: milk, garlic", "alg-gluten": "Allergens: gluten", "alg-p-shrimp": "Allergens: gluten, eggs, crustaceans, milk, garlic", "alg-p-chick": "Allergens: gluten, eggs, milk, garlic", "alg-trout": "Allergens: eggs, fish, gluten", "alg-salmon": "Allergens: milk, fish, garlic", "alg-cap": "Allergens: gluten, milk", "alg-p-ukr": "Allergens: gluten, eggs, milk", "alg-p-meat": "Allergens: gluten, eggs",
+            "item-shrimps-t": "Shrimp Bouquet", "item-shrimps-d": "Shrimps stewed in white wine and garlic",
+            "item-tatar-t": "Beef Tartare", "item-tatar-d": "Classic chopped beef with pickled accompaniments",
+            "item-osc-t": "Warm Oscypek Cheese", "item-osc-d": "Served with traditional cranberry sauce",
+            "item-herring-t": "Herring Zieleniec Style", "item-herring-d": "In oil served with onions",
+            "item-tom-t": "Tomato Soup", "item-tom-d": "Homemade soup made of fresh tomatoes",
+            "item-rosol-t": "Chicken Broth", "item-rosol-d": "Traditional clear poultry-beef broth with noodles",
+            "item-zur-t": "Sour Rye Soup", "item-zur-d": "Traditional sour soup with boiled egg",
+            "item-kwas-t": "Kwaśnica Soup", "item-kwas-d": "Traditional highlander sour cabbage soup on pork ribs",
+            "item-chlod-t": "Lithuanian Cold Soup", "item-chlod-d": "Refreshing cold beet soup with egg",
+            "item-placek-t": "Hungarian Potato Pancake", "item-placek-d": "Crispy potato pancake filled with savory meat goulash",
+            "item-chick-t": "Grilled Chicken Fillet", "item-chick-d": "Served on top of fresh spinach with French fries",
+            "item-schab-t": "Pork Chop with Bone", "item-schab-d": "With baked potatoes and fried traditional cabbage",
+            "item-ribs-t": "Pork Ribs in BBQ Sauce", "item-ribs-d": "With baked potatoes and warm fried cabbage",
+            "item-cheese-t": "Fried Cheese", "item-cheese-d": "Served with golden fries and mixed side salad",
+            "item-p-shrimp-t": "Shrimp Pasta", "item-p-shrimp-d": "Pasta tossed in a delicate shrimp sauce",
+            "item-p-chick-t": "Chicken Pasta", "item-p-chick-d": "With broccoli florets in a rich cream sauce",
+            "item-trout-t": "Fried Trout", "item-trout-d": "Served with crispy golden fries and fresh salad mix",
+            "item-salmon-t": "Grilled Salmon", "item-salmon-d": "With sautéed spinach and roasted baby potatoes",
+            "item-cap-d": "Fresh tomatoes, mozzarella, basil, olive oil drizzle",
+            "item-sal-chick-t": "Chicken Salad", "item-sal-chick-d": "Mixed greens, chicken, mozzarella, olives, vinaigrette, croutons",
+            "item-p-ukr-t": "Ukrainian Dumplings", "item-p-ukr-d": "Traditional pierogi stuffed with potato and curd cheese",
+            "item-p-meat-t": "Meat Dumplings", "item-p-meat-d": "Dumplings filled with seasoned minced pork and beef",
+            "item-p-blue-t": "Blueberry Dumplings", "item-p-blue-d": "Sweet fruit dumplings stuffed with wild blueberries",
+            "item-k-tend-t": "Chicken Tenderloins", "item-k-tend-d": "Crispy chicken strips with fries and mild salad",
+            "item-k-nug-t": "Chicken Nuggets", "item-k-nug-d": "With golden fries and sweet carrot salad",
+            "item-k-balls-t": "Fried Cheese Balls", "item-k-balls-d": "Crispy melted cheese balls served with fries",
+            "item-d-cake-t": "Homemade Cake", "item-d-cake-d": "Baked daily in-house according to traditional recipes",
+            "item-d-panc-ice-t": "Pancakes with Ice Cream", "item-d-panc-ice-d": "Served hot with a scoop of premium vanilla ice cream",
+            "item-d-panc-ch-t": "Sweet Cheese Pancakes", "item-d-panc-ch-d": "Folded pancakes with sweet cream cheese filling",
+            "item-d-cup-t": "Ice Cream Sundae", "item-d-cup-d": "With fresh fruits, chocolate topping, and whipped cream",
+            "item-d-fond-t": "Chocolate Fondant", "item-d-fond-d": "Warm chocolate cake with a rich molten core",
+            "dr-cz": "Black Coffee", "dr-bi": "White Coffee", "dr-ir": "Irish Coffee", "dr-hb": "Hot Tea", "dr-hr": "Tea with Rum", "dr-czg": "Hot Chocolate", "dr-lem": "Lemonade (0.4 l)", "dr-koz": "Kozel Draft Beer (0.5 l)"
+        },
+        cs: {
+            "nav-starters": "Předkrmy", "nav-soups": "Polévky", "nav-mains": "Hlavní jídla", "nav-specials": "Speciality", "nav-kids": "Pro děti", "nav-desserts": "Dezerty", "nav-drinks": "Nápoje", "nav-rate": "Hodnocení",
+            "title-starters": "Předkrmy", "title-soups": "Polévky", "title-mains": "Hlavní chody", "title-pierogi": "Pirohy a Saláty", "title-kids": "Dětské menu", "title-desserts": "Dezerty", "title-drinks": "Nápoje a Drinky", "title-rate": "Ohodnoťte nás na Google",
+            "f-h": "Penzion Aljaška", "f-p": "Menu vždy po ruce",
+            "qr-h": "Podělte se o názor!", "qr-p": "Naskenujte kód fotoaparátem telefonu a ohodnoťte naši restauraci na Google Maps.",
+            "alg-mleko": "Alergeny: mléko", "alg-ryba": "Alergeny: ryba", "alg-shrimps": "Alergeny: mořské plody, česnek, mléko", "alg-tom": "Alergeny: laktóza, česnek", "alg-rosol": "Alergeny: lepek, vejce, celer", "alg-kwas": "Alergeny: lepek, celer", "alg-chlod": "Alergeny: mléčná bílkovina, vejce", "alg-placek": "Alergeny: lepek, vejce, laktóza", "alg-chick": "Alergeny: mléko, česnek", "alg-gluten": "Alergeny: lepek", "alg-p-shrimp": "Alergeny: lepek, vejce, korýši, mléko, česnek", "alg-p-chick": "Alergeny: lepek, vejce, mléko, česnek", "alg-trout": "Alergeny: vejce, ryby, lepek", "alg-salmon": "Alergeny: mléko, ryby, česnek", "alg-cap": "Alergeny: lepek, mléko", "alg-p-ukr": "Alergeny: lepek, vejce, mléko", "alg-p-meat": "Alergeny: lepek, vejce",
+            "item-shrimps-t": "Krevetový bouquet", "item-shrimps-d": "Krevety dušené na bílém víně s česnekem",
+            "item-tatar-t": "Hovězí tatarák", "item-tatar-d": "Klasické sekané hovězí maso s nakládanou zeleninou",
+            "item-osc-t": "Teplý oštěpek", "item-osc-d": "S brusinkovou omáčkou",
+            "item-herring-t": "Sledě po zeleniecku", "item-herring-d": "V oleji s cibulkou",
+            "item-tom-t": "Rajčatová polévka", "item-tom-d": "Domácí polévka z čerstvých rajčat",
+            "item-rosol-t": "Vývar", "item-rosol-d": "Tradiční čistý drůbeží a hovězí vývar s nudlemi",
+            "item-zur-t": "Žurek", "item-zur-d": "Tradiční kyselá polévka s vejcem",
+            "item-kwas-t": "Kvaśnica na žebírkách", "item-kwas-d": "Tradiční horská polévka z kysaného zelí",
+            "item-chlod-t": "Litevský chladník", "item-chlod-d": "Osvěžující studená polévka s červenou řepou a vejcem",
+            "item-placek-t": "Bramborák po maďarsku", "item-placek-d": "Křupavý bramborák s masovým gulášem",
+            "item-chick-t": "Grilovaný kuřecí filet", "item-chick-d": "Podávaný na špenátu s hranolky",
+            "item-schab-t": "Vepřová kotleta s kostí", "item-schab-d": "S pečenými bramborami a dušeným zelím",
+            "item-ribs-t": "Žebírka v BBQ omáčce", "item-ribs-d": "S pečenými bramborami a teplým zelím",
+            "item-cheese-t": "Smažený Sýr", "item-cheese-d": "S hranolky a míchaným salátem",
+            "item-p-shrimp-t": "Těstoviny s krevetami", "item-p-shrimp-d": "Těstoviny v jemné omáčce s krevetami",
+            "item-p-chick-t": "Těstoviny s kuřecím masem", "item-p-chick-d": "S brokolicí ve smetanové omáčce",
+            "item-trout-t": "Smažený pstruh", "item-trout-d": "S hranolky a čerstvým salátem",
+            "item-salmon-t": "Grilovaný losos", "item-salmon-d": "Se špenátem a opékanými bramborami",
+            "item-cap-d": "Rajčata, mozzarella, bazalka, olivový olej",
+            "item-sal-chick-t": "Kuřecí salát", "item-sal-chick-d": "Zelenina, kuřecí maso, mozzarella, olivy, vinaigrette, krutony",
+            "item-p-ukr-t": "Ukrajinské pirohy", "item-p-ukr-d": "Tradiční pirohy plněné bramborami a tvarohem",
+            "item-p-meat-t": "Masové pirohy", "item-p-meat-d": "Pirohy plněné ochuceným mletým masem",
+            "item-p-blue-t": "Borůvkové pirohy", "item-p-blue-d": "Sladké pirohy s lesními borůvkami",
+            "item-k-tend-t": "Kuřecí řízečky", "item-k-tend-d": "S hranolky a jemným salátem",
+            "item-k-nug-t": "Nugetky", "item-k-nug-d": "S hranolky a mrkvovým salátem",
+            "item-k-balls-t": "Sýrové kuličky", "item-k-balls-d": "Smažené sýrové kuličky s hranolky",
+            "item-d-cake-t": "Domácí koláč", "item-d-cake-d": "Péčený přímo u nás podle tradiční receptury",
+            "item-d-panc-ice-t": "Palačinky s zmrzlinou", "item-d-panc-ice-d": "Podávané teplé s kopečkem zmrzliny",
+            "item-d-panc-ch-t": "Palačinky s tvarohem", "item-d-panc-ch-d": "Se sladkým domácím tvarohem",
+            "item-d-cup-t": "Zmrzlinový pohár", "item-d-cup-d": "S ovocem, polevou a šlehačkou",
+            "item-d-fond-t": "Čokoládový fondant", "item-d-fond-d": "S tekutou čokoládou uvnitř",
+            "dr-cz": "Černá káva", "dr-bi": "Bílá káva", "dr-ir": "Irská káva", "dr-hb": "Čaj", "dr-hr": "Čaj s rumem", "dr-czg": "Horká čokoláda", "dr-lem": "Limonáda (0.4 l)", "dr-koz": "Točený Kozel (0.5 l)"
+        },
+        uk: {
+            "nav-starters": "Закуски", "nav-soups": "Супи", "nav-mains": "Гаряче", "nav-specials": "Фірмове", "nav-kids": "Дітям", "nav-desserts": "Десерти", "nav-drinks": "Напої", "nav-rate": "Відгук",
+            "title-starters": "Закуски", "title-soups": "Перші страви", "title-mains": "Основні страви", "title-pierogi": "Вареники та Салати", "title-kids": "Дитяче меню", "title-desserts": "Десерти", "title-drinks": "Напої та Коктейлі", "title-rate": "Оцініть нас у Google",
+            "f-h": "Пансіонат Аляска", "f-p": "Меню завжди під рукою",
+            "qr-h": "Поділіться враженнями!", "qr-p": "Відскануйте код камерою телефону, щоб швидко перейти до Google Maps та оцінити наш ресторан.",
+            "alg-mleko": "Алергени: молоко", "alg-ryba": "Алергени: риба", "alg-shrimps": "Алергени: морепродукти, часник, молоко", "alg-tom": "Алергени: лактоза, часник", "alg-rosol": "Алергени: глютен, яйця, селера", "alg-kwas": "Алергени: глютен, селера", "alg-chlod": "Алергени: білок коров'ячого молока, яйця", "alg-placek": "Алергени: глютен, яйця, лактоза", "alg-chick": "Алергени: молоко, часник", "alg-gluten": "Алергени: глютен", "alg-p-shrimp": "Aлергени: глютен, яйця, ракоподібні, молоко, часник", "alg-p-chick": "Алергени: глютен, яйця, молоко, часник", "alg-trout": "Алергени: яйця, риба, глютен", "alg-salmon": "Алергени: молоко, риба, часник", "alg-cap": "Аlergyny: глютен, молоко", "alg-p-ukr": "Алергени: глютен, яйця, молоко", "alg-p-meat": "Алергени: глютен, яйця",
+            "item-shrimps-t": "Креветковий букет", "item-shrimps-d": "Креветки, тушковані у білому вині з часником",
+            "item-tatar-t": "Татарський біфштекс", "item-tatar-d": "Класична січена яловичина з маринованими додатками",
+            "item-osc-t": "Гарячий Осципек", "item-osc-d": "З журавлинним соусом",
+            "item-herring-t": "Оселедець по-зеленецьки", "item-herring-d": "В олії з цибулею",
+            "item-tom-t": "Томатний суп", "item-tom-d": "Домашній суп зі свіжих томатів",
+            "item-rosol-t": "Росул (Бульйон)", "item-rosol-d": "Традиційний чистий курячо-яловичий бульйон з локшиною",
+            "item-zur-t": "Журек", "item-zur-d": "Традиційний кислий суп з яйцем та ковбасою",
+            "item-kwas-t": "Квасниця на реберцях", "item-kwas-d": "Традиційний гірський суп із кислої капусти",
+            "item-chlod-t": "Холодник литовський", "item-chlod-d": "Освіжаючий холодний борщ із буряком та яйцем",
+            "item-placek-t": "Дерун по-угорськи", "item-placek-d": "Хрусткий великий дерун з м'ясним гуляшем",
+            "item-chick-t": "Куряче філе на грилі", "item-chick-d": "Подається на шпинаті з картоплею фрі",
+            "item-schab-t": "Відбивна з кісткою", "item-schab-d": "З печеною картоплею та тушкованою капустою",
+            "item-ribs-t": "Реберця в соусі BBQ", "item-ribs-d": "З печеною картоплею та тушкованою капустою",
+            "item-cheese-t": "Смажений сир", "item-cheese-d": "З картоплею фрі та міксом салатів",
+            "item-p-shrimp-t": "Паста з креветками", "item-p-shrimp-d": "Паста у ніжному соусі з креветками",
+            "item-p-chick-t": "Паста з куркою", "item-p-chick-d": "З броколі у вершковому соусі",
+            "item-trout-t": "Смажена форель", "item-trout-d": "З картоплею фрі та свіжим салатом",
+            "item-salmon-t": "Лосось на грилі", "item-salmon-d": "Зі шпинатом та запеченою картоплею",
+            "item-cap-d": "Томати, моцарела, базилік, оливкова олія",
+            "item-sal-chick-t": "Салат з куркою", "item-sal-chick-d": "Овочі, куряче м'ясо, моцарела, оливки, вінегрет, грінки",
+            "item-p-ukr-t": "Вареники по-українську", "item-p-ukr-d": "Традиційні вареники з картоплею та сиром",
+            "item-p-meat-t": "Вареники з м'ясом", "item-p-meat-d": "Вареники з відвареним приправленим м'ясом",
+            "item-p-blue-t": "Вареники з чорницею", "item-p-blue-d": "Солодкі вареники з лісовою чорницею",
+            "item-k-tend-t": "Куряче філе шматочками", "item-k-tend-d": "З картоплею фрі та легким салатом",
+            "item-k-nug-t": "Нагетси", "item-k-nug-d": "З картоплею фрі та морквяним салатом",
+            "item-k-balls-t": "Сирні кульки", "item-k-balls-d": "Смажені сирні кульки з картоплею фрі",
+            "item-d-cake-t": "Домашній пиріг", "item-d-cake-d": "Випікається на місці за традиційним рецептом",
+            "item-d-panc-ice-t": "Млинці з морозивом", "item-d-panc-ice-d": "Подаються гарячими з кулькою морозива",
+            "item-d-panc-ch-t": "Млинці з сиром", "item-d-panc-ch-d": "З солодким домашнім сиром",
+            "item-d-cup-t": "Морозиво десерт", "item-d-cup-d": "З фруктами, топінгом та збитими вершками",
+            "item-d-fond-t": "Шоколадний фондан", "item-d-fond-d": "З рідким шоколадом усередині",
+            "dr-cz": "Чорна кава", "dr-bi": "Кава з молоком", "dr-ir": "Кава по-ірландськи", "dr-hb": "Чай", "dr-hr": "Чай з ромом", "dr-czg": "Гарячий шоколад", "dr-lem": "Лимонад (0.4 л)", "dr-koz": "Розливне Козел (0.5 л)"
+        }
+    };
+
+    let currentLanguage = 'pl';
+    let currentCategoryKey = 'starters';
+
+    function switchCategory(sectionId, categoryKey, element) {
+        currentCategoryKey = categoryKey;
+        
+        document.querySelectorAll('.menu-section-content').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+        document.getElementById(sectionId).classList.add('active');
+        element.classList.add('active');
+
+        // Ukrycie standardowej stopki tylko w dedykowanym widoku QR, aby nie duplikować kodu
+        const footer = document.querySelector('.app-footer');
+        if (sectionId === 'rate-us') {
+            footer.style.display = 'none';
+        } else {
+            footer.style.display = 'flex';
+        }
+
+        const titleElement = document.getElementById('category-title');
+        titleElement.setAttribute('data-key', 'title-' + categoryKey);
+        titleElement.innerText = translations[currentLanguage]['title-' + categoryKey];
+
+        document.querySelector('.items-scroll-zone').scrollTop = 0;
+    }
+
+    function changeLang(langCode, btnElement) {
+        currentLanguage = langCode;
+        
+        document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        document.querySelectorAll('[data-key]').forEach(el => {
+            const key = el.getAttribute('data-key');
+            if (translations[langCode][key]) {
+                el.innerText = translations[langCode][key];
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
